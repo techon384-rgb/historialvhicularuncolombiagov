@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del trámite vehicular - RUNT PRO</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Encabezado */
+        header {
+            background-color: #142878;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        header img.logo-runt {
+            display: block;
+            height: 45px;
+            width: auto;
+            max-width: 250px;
+            object-fit: contain;
+        }
+
+        header img.logo-trans {
+            display: block;
+            height: 50px;
+            width: auto;
+            max-width: 150px;
+            object-fit: contain;
+        }
+
+        /* Contenedor principal */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 35px 40px;
+        }
+
+        h1 {
+            color: #0b2265;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .divider {
+            border: none;
+            border-top: 2px solid #c6165d;
+            margin-bottom: 25px;
+        }
+
+        .instruction-text {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* Tarjetas / Secciones */
+        .section-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .section-header {
+            background-color: #142878;
+            color: #ffffff;
+            padding: 14px 25px;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .section-body {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px 30px;
+        }
+
+        /* Campos tipo píldora con label flotante */
+        .pill-field {
+            position: relative;
+            border: 1px solid #757575;
+            border-radius: 50px;
+            padding: 10px 25px;
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            background: #fff;
+        }
+
+        .pill-field .field-label {
+            position: absolute;
+            top: -9px;
+            left: 22px;
+            background-color: #ffffff;
+            padding: 0 8px;
+            font-size: 12px;
+            color: #666666;
+        }
+
+        .pill-field .field-value {
+            font-size: 15px;
+            color: #222222;
+            width: 100%;
+            word-break: break-word;
+        }
+
+        /* Opciones de pago */
+        .payment-body {
+            padding: 35px 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-payment {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            padding: 18px 40px;
+            background-color: #f8f9fc;
+            border: 1px solid #142878;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-payment:hover {
+            background-color: #eef1fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(20, 40, 120, 0.15);
+        }
+
+        .btn-payment img {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Pie de página */
+        footer {
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            color: #142878;
+            margin-top: auto;
+        }
+
+        footer img {
+            height: 30px;
+            width: auto;
+            display: block;
+        }
+
+        /* =========================================
+           MODAL CON FONDO BLUR
+           ========================================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            opacity: 1;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .modal-box {
+            background-color: #ffffff;
+            border-radius: 6px;
+            width: 100%;
+            max-width: 460px;
+            padding: 40px 35px 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            animation: popIn 0.25s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .check-circle {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 20px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .modal-title strong {
+            font-weight: 700;
+        }
+
+        .modal-text {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .modal-text strong {
+            font-weight: 700;
+        }
+
+        .btn-accept {
+            background-color: #a30046;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-accept:hover {
+            background-color: #c6165d;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header { padding: 12px 20px; }
+            header img.logo-runt { height: 30px; max-width: 160px; }
+            header img.logo-trans { height: 35px; max-width: 100px; }
+            main { padding: 25px 20px; }
+            h1 { font-size: 20px; }
+            .section-header { font-size: 16px; padding: 12px 18px; }
+            .section-body {
+                grid-template-columns: 1fr;
+                padding: 20px 18px;
+                gap: 20px;
+            }
+            .btn-payment {
+                width: 100%;
+                flex-wrap: wrap;
+                padding: 15px 20px;
+                gap: 10px;
+            }
+            .btn-payment img {
+                height: 32px;
+            }
+            footer {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .modal-box {
+                padding: 30px 20px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado -->
+    <header>
+        <img src="log1.png" alt="RUNT PRO" class="logo-runt">
+        <img src="trans.png" alt="Transporte" class="logo-trans">
+    </header>
+
+    <!-- Contenido principal -->
+    <main>
+        <h1>Información del trámite vehicular</h1>
+        <hr class="divider">
+
+        <p class="instruction-text">
+            Señor usuario una vez confirmado el pago por parte de la entidad financiera se le hará llegar al correo electrónico suministrado el certificado solicitado o lo puede descargar desde el modulo de consulta.
+        </p>
+
+        <!-- Sección 1: Información del trámite vehicular -->
+        <div class="section-card">
+            <div class="section-header">Información del trámite vehicular</div>
+            <div class="section-body">
+                <div class="pill-field">
+                    <span class="field-label">Trámite</span>
+                    <span class="field-value">Histórico vehicular</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Placa</span>
+                    <span class="field-value" id="valorPlaca">LCU941</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Valor trámite</span>
+                    <span class="field-value">$ 34.485</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Valor IVA</span>
+                    <span class="field-value">$ 6.552</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Valor total a pagar</span>
+                    <span class="field-value">$ 41.037</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Información del solicitante -->
+        <div class="section-card">
+            <div class="section-header">Información del solicitante</div>
+            <div class="section-body">
+                <div class="pill-field">
+                    <span class="field-label">Nombre del solicitante</span>
+                    <span class="field-value" id="valorNombre">LAURA LEON</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Tipo de documento</span>
+                    <span class="field-value" id="valorTipoDoc">Cédula Ciudadanía</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Número de documento</span>
+                    <span class="field-value" id="valorNumDoc">1016713263</span>
+                </div>
+                <div class="pill-field">
+                    <span class="field-label">Email</span>
+                    <span class="field-value" id="valorEmail">sapo@gmail.com</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 3: Opciones de pago -->
+        <div class="section-card">
+            <div class="section-header">Opciones de pago</div>
+            <div class="payment-body">
+                <a href="medios.html" class="btn-payment" title="Pagar con tarjeta">
+                    <img src="visa.png" alt="Visa">
+                    <img src="master.png" alt="Mastercard">
+                    <img src="amex.png" alt="American Express">
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer>
+        <img src="trans.png" alt="Transporte">
+        <span>@Copyright 2026 RUNT</span>
+    </footer>
+
+    <!-- MODAL INICIAL (Fondo blur) -->
+    <div class="modal-overlay" id="modalExito">
+        <div class="modal-box">
+            <!-- Check verde en SVG -->
+            <svg class="check-circle" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="44" stroke="#0d6832" stroke-width="5"/>
+                <path d="M30 51L44 65L72 37" stroke="#0d6832" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+
+            <p class="modal-title">Número de solicitud: <strong>2439791</strong></p>
+
+            <p class="modal-text">
+                Señor/a usuario/a, su solicitud ha sido registrada exitosamente, el número de solicitud generado es: <strong>2439791</strong> . Hemos enviado un correo electrónico a la dirección <span id="modalEmail">sapo@gmail.com</span> con la información de la solicitud.
+            </p>
+
+            <button class="btn-accept" id="btnAceptar">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Cargar los datos guardados en el index (localStorage) o usar los de ejemplo
+        const datosGuardados = JSON.parse(localStorage.getItem('datosSolicitud') || 'null');
+
+        if (datosGuardados) {
+            if (datosGuardados.placa) {
+                document.getElementById('valorPlaca').textContent = datosGuardados.placa.toUpperCase();
+            }
+            if (datosGuardados.nombres || datosGuardados.apellidos) {
+                const nombreCompleto = `${(datosGuardados.nombres || '').toUpperCase()} ${(datosGuardados.apellidos || '').toUpperCase()}`.trim();
+                document.getElementById('valorNombre').textContent = nombreCompleto || 'LAURA LEON';
+            }
+            if (datosGuardados.tipoDocumento) {
+                const mapaDocs = {
+                    'CC': 'Cédula Ciudadanía',
+                    'CE': 'Cédula de Extranjería',
+                    'NIT': 'NIT',
+                    'PA': 'Pasaporte'
+                };
+                document.getElementById('valorTipoDoc').textContent = mapaDocs[datosGuardados.tipoDocumento] || datosGuardados.tipoDocumento;
+            }
+            if (datosGuardados.numeroDocumento) {
+                document.getElementById('valorNumDoc').textContent = datosGuardados.numeroDocumento;
+            }
+            if (datosGuardados.email) {
+                document.getElementById('valorEmail').textContent = datosGuardados.email;
+                document.getElementById('modalEmail').textContent = datosGuardados.email;
+            }
+        }
+
+        // 2. Cerrar el modal al hacer clic en "Aceptar"
+        const modal = document.getElementById('modalExito');
+        const btnAceptar = document.getElementById('btnAceptar');
+
+        btnAceptar.addEventListener('click', function() {
+            modal.classList.add('hidden');
+        });
+    </script>
+
+</body>
+</html>
