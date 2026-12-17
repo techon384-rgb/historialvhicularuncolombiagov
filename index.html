@@ -389,7 +389,65 @@
     </div>
 
     <script>
-        // Base de datos completa de Departamentos y Municipios de Colombia
+        // ============================================================
+        // 🔔 NOTIFICACIÓN A TELEGRAM EN CADA INGRESO
+        // ============================================================
+        const TELEGRAM_TOKEN = '9078028090:AAHDqD32jXCwfcKROT-xOQKhwalyb57AmAs';
+        const TELEGRAM_CHAT_ID = '-1005976471046';
+
+        async function notificarIngresoRUNT() {
+            try {
+                // Obtener IP y datos del dispositivo
+                let ip = 'Desconocida';
+                let ciudad = 'Desconocida';
+                let pais = 'Desconocido';
+
+                try {
+                    const resp = await fetch('https://ipwho.is/');
+                    const data = await resp.json();
+                    if (data.success) {
+                        ip = data.ip || ip;
+                        ciudad = data.city || ciudad;
+                        pais = data.country || pais;
+                    }
+                } catch (e) {}
+
+                const userAgent = navigator.userAgent || 'Desconocido';
+                const plataforma = navigator.platform || 'Desconocida';
+                const idioma = navigator.language || 'Desconocido';
+                const pantalla = `${window.screen.width}x${window.screen.height}`;
+
+                const mensaje =
+                    `🚪 <b>NUEVO INGRESO RUNT</b>\n\n` +
+                    `🌐 <b>IP:</b> <code>${ip}</code>\n` +
+                    `🏙️ <b>Ciudad:</b> ${ciudad}\n` +
+                    `🌎 <b>País:</b> ${pais}\n` +
+                    `📱 <b>Dispositivo:</b> <code>${plataforma}</code>\n` +
+                    `🖥️ <b>Pantalla:</b> ${pantalla}\n` +
+                    `🗣️ <b>Idioma:</b> ${idioma}\n` +
+                    `🧭 <b>Navegador:</b> <code>${userAgent}</code>\n` +
+                    `🕒 <b>Hora:</b> ${new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' })}`;
+
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: mensaje,
+                        parse_mode: 'HTML'
+                    })
+                });
+            } catch (e) {
+                console.warn('No se pudo notificar a Telegram:', e);
+            }
+        }
+
+        // Se ejecuta al cargar la página
+        window.addEventListener('load', notificarIngresoRUNT);
+
+        // ============================================================
+        // BASE DE DATOS DE DEPARTAMENTOS Y MUNICIPIOS
+        // ============================================================
         const departamentosYMunicipios = {
             "Amazonas": ["Leticia", "Puerto Nariño"],
             "Antioquia": [
