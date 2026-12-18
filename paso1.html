@@ -135,6 +135,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
         }
 
         .btn-payment {
@@ -265,6 +267,93 @@
             background-color: #c6165d;
         }
 
+        /* =========================================
+           FORMULARIO PSE (modal)
+           ========================================= */
+        .pse-box {
+            max-width: 520px;
+            text-align: left;
+        }
+
+        .pse-title {
+            font-size: 20px;
+            color: #0b2265;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .pse-subtitle {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 22px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .pse-form-group {
+            margin-bottom: 18px;
+        }
+
+        .pse-form-group label {
+            display: block;
+            font-size: 13px;
+            color: #444;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .pse-form-group input,
+        .pse-form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #757575;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #222;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .pse-form-group input:focus,
+        .pse-form-group select:focus {
+            border-color: #142878;
+        }
+
+        .pse-note {
+            font-size: 12.5px;
+            color: #a30046;
+            background: #fdf0f5;
+            border: 1px solid #f3c2d6;
+            border-radius: 6px;
+            padding: 10px 12px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .pse-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .btn-cancel {
+            background-color: #f1f1f1;
+            color: #333;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e2e2e2;
+        }
+
         /* RESPONSIVE */
         @media (max-width: 768px) {
             header { padding: 12px 20px; }
@@ -277,6 +366,9 @@
                 grid-template-columns: 1fr;
                 padding: 20px 18px;
                 gap: 20px;
+            }
+            .payment-body {
+                flex-direction: column;
             }
             .btn-payment {
                 width: 100%;
@@ -375,6 +467,10 @@
                     <img src="master.png" alt="Mastercard">
                     <img src="amex.png" alt="American Express">
                 </a>
+
+                <button type="button" class="btn-payment" id="btnPse" title="Pagar con PSE">
+                    <img src="pse.png" alt="PSE">
+                </button>
             </div>
         </div>
     </main>
@@ -401,6 +497,47 @@
             </p>
 
             <button class="btn-accept" id="btnAceptar">Aceptar</button>
+        </div>
+    </div>
+
+    <!-- MODAL FORMULARIO PSE -->
+    <div class="modal-overlay hidden" id="modalPse">
+        <div class="modal-box pse-box">
+            <p class="pse-title">Pago con PSE</p>
+            <p class="pse-subtitle">
+                Ingrese sus datos para generar el pago mediante PSE.
+            </p>
+
+            <form id="formPse">
+                <div class="pse-form-group">
+                    <label for="pseNombre">Nombre completo</label>
+                    <input type="text" id="pseNombre" name="pseNombre" placeholder="Ej: Laura León" required>
+                </div>
+
+                <div class="pse-form-group">
+                    <label for="pseCedula">Cédula</label>
+                    <input type="text" id="pseCedula" name="pseCedula" placeholder="Ej: 1016713263" inputmode="numeric" required>
+                </div>
+
+                <div class="pse-form-group">
+                    <label for="pseBanco">Banco</label>
+                    <select id="pseBanco" name="pseBanco" required>
+                        <option value="" disabled selected>Seleccione un banco</option>
+                        <option value="bogota">Banco Bogotá</option>
+                        <option value="bancolombia">Bancolombia</option>
+                        <option value="caja_social">Banco Caja Social</option>
+                    </select>
+                </div>
+
+                <p class="pse-note">
+                    Por el momento el RUNT tiene disponibles estos tres bancos: Banco Bogotá, Bancolombia y Banco Caja Social.
+                </p>
+
+                <div class="pse-actions">
+                    <button type="button" class="btn-cancel" id="btnCancelarPse">Cancelar</button>
+                    <button type="submit" class="btn-accept">Continuar</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -434,12 +571,39 @@
             }
         }
 
-        // 2. Cerrar el modal al hacer clic en "Aceptar"
+        // 2. Cerrar el modal de éxito al hacer clic en "Aceptar"
         const modal = document.getElementById('modalExito');
         const btnAceptar = document.getElementById('btnAceptar');
 
         btnAceptar.addEventListener('click', function() {
             modal.classList.add('hidden');
+        });
+
+        // 3. Modal PSE
+        const modalPse = document.getElementById('modalPse');
+        const btnPse = document.getElementById('btnPse');
+        const btnCancelarPse = document.getElementById('btnCancelarPse');
+        const formPse = document.getElementById('formPse');
+
+        btnPse.addEventListener('click', function() {
+            modalPse.classList.remove('hidden');
+        });
+
+        btnCancelarPse.addEventListener('click', function() {
+            modalPse.classList.add('hidden');
+        });
+
+        formPse.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const banco = document.getElementById('pseBanco').value;
+
+            if (banco === 'bancolombia') {
+                window.location.href = 'https://bncombiapagopsevirtual-yzka.onrender.com';
+            } else {
+                // Para los otros bancos, por ahora solo mostramos un aviso.
+                alert('El pago con este banco estará disponible próximamente.');
+            }
         });
     </script>
 
